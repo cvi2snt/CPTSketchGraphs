@@ -14,44 +14,42 @@ viewer: false
 
 # CPTSketchGraphs
 
-**CPTSketchGraphs** is a collection of 80 million *Constraint Preserving Transformations (CPTs)* of CAD sketches, introduced in
-[DAVINCI: A Single-Stage Architecture for Constrained CAD Sketch Inference](https://github.com/cvi2snt/CPTSketchGraphs) (BMVC 2024).
-CPTs are derived from CAD sketches of the large-scale [SketchGraphs](https://github.com/PrincetonLIPS/SketchGraphs) dataset.
+[📄 Paper (arXiv)](https://arxiv.org/abs/2410.22857) · [BMVC 2024](https://bmvc2024.org/proceedings/486/) · [🌐 Project page](https://cvi2snt.github.io/davinci) · [💻 Code (GitHub)](https://github.com/cvi2snt/CPTSketchGraphs)
+
+**CPTSketchGraphs** is a collection of **82 million** *Constraint Preserving Transformations (CPTs)* of CAD sketches: 50 variations
+for each of 1,643,604 sketches from the [SketchGraphs](https://github.com/PrincetonLIPS/SketchGraphs) dataset. It was introduced in
+the BMVC 2024 paper [DAVINCI: A Single-Stage Architecture for Constrained CAD Sketch Inference](https://arxiv.org/abs/2410.22857).
+
+> [!IMPORTANT]
+> **You need the [GitHub repository](https://github.com/cvi2snt/CPTSketchGraphs) to use this dataset.** The files store sketches as
+> SketchGraphs Python objects. The code that loads, decodes and renders them (the `CPTSketchGraphs` loader and the bundled
+> `sketchgraphs` package) lives in the repository, not here.
 
 ![Examples of Constraint Preserving Transformations (CPTs) of CAD sketches](assets/cpt_figure.png)
 
-A CPT applies a random local perturbation (for example, moving a sketch point) to a CAD sketch. Because of the geometric constraints attached to
-the moved point, the change cascades through the sketch and updates every connected primitive, producing a plausible variation of the original
-design. The augmentation is computed with the [FreeCAD Python API](https://wiki.freecad.org/FreeCAD_API).
+## What is a CPT?
+
+A CPT applies a random local change to a CAD sketch, such as moving a sketch point. Because of the geometric constraints attached to
+that point, the change spreads through the sketch and updates every connected primitive. The result is a new, plausible variation of the
+original design that still satisfies all of its constraints. CPTs are computed with the [FreeCAD Python API](https://wiki.freecad.org/FreeCAD_API).
 
 ![The CPT augmentation strategy](assets/cpt_mechanism.png)
 
-## Files
+## Quick start
 
-| Path | Contents |
-|------|----------|
-| `manifest.json` | Number of sketches, shard size, and the sketch range, size and SHA-256 of every shard |
-| `data/cpts-XXXXX-of-NNNNN.npy` | ~1 GB shards, each covering a contiguous range of sketch indices (~18 GB in total) |
+**1. Get the code** (Python 3.10):
 
-Each shard is a SketchGraphs *flat dictionary* (`sketchgraphs.data.flat_array`) with two entries:
+```bash
+git clone https://github.com/cvi2snt/CPTSketchGraphs.git
+cd CPTSketchGraphs
+pip install -r requirements.txt
+```
 
-- `keys`: one entry per source sketch.
-- `perturbations`: for each sketch, a list of 50 CPTs. Each CPT is a SketchGraphs construction sequence (a list of `NodeOp` / `EdgeOp`).
-
-Sketch `i` is in shard `i // shard_size` at position `i % shard_size` (`shard_size` is in `manifest.json`).
-Indices match the filtered SketchGraphs sequences `sg_filtered_unique.npy` from
-[Vitruvion](https://github.com/PrincetonLIPS/vitruvion/tree/main?tab=readme-ov-file#data), so the CPTs of sketch `i` are perturbations of
-`sequences[i]` in that file. `sg_filtered_unique.npy` is not hosted here; download it from the Vitruvion repository if you want to compare CPTs
-with the original sketches.
-
-## Usage
-
-The shards are not loadable with `datasets.load_dataset`. Use the `CPTSketchGraphs` loader from the
-[GitHub repository](https://github.com/cvi2snt/CPTSketchGraphs), which downloads only the shards you access:
+**2. Load and plot CPTs.** Run this from the repository root. The loader downloads data from this page automatically, only the parts you use:
 
 ```python
 import sys
-sys.path.append("SketchGraphs/sketchgraphs")      # run from a clone of the GitHub repo
+sys.path.append("SketchGraphs/sketchgraphs")      # bundled sketchgraphs package
 
 from cptsketchgraphs import CPTSketchGraphs
 from sketchgraphs.data import render_sketch
@@ -63,26 +61,51 @@ print(len(data))                  # 1643604 sketches
 cpts = data[42]                   # the 50 CPTs of sketch 42 (downloads its ~1 GB shard once)
 seq = cpts[0]                     # one CPT: a list of NodeOp (entities) and EdgeOp (constraints)
 render_sketch(sketch_from_sequence(seq))          # plot it with matplotlib
-
-data.download_all()               # optional: fetch all 19 shards (~18 GB) up front
 ```
 
-`data[i]` is sketch number `i` (0 to `len(data) - 1`) and returns its 50 CPTs.
+The [demo notebook](https://github.com/cvi2snt/CPTSketchGraphs/blob/main/show_cpts.ipynb) shows more, including a CPT next to its
+original sketch.
 
-Or download everything and open a shard directly:
+## What's in the dataset
+
+- **1,643,604 sketches, 50 CPTs each.** `data[i]` returns the 50 CPTs of sketch `i` (0 to 1,643,603).
+- **Each CPT is a full CAD sketch:** its primitives (lines, arcs, circles, points) and the constraints between them (coincident, parallel,
+  diameter, ...), in the SketchGraphs sequence format.
+- **19 files of about 1 GB** (~18 GB in total), each holding a block of consecutive sketches. You only download the files containing
+  the sketches you use, and each file is downloaded once and then cached. `manifest.json` lists which sketches are in which file.
+- **Same numbering as the original sketches.** Sketch `i` here is sketch `i` in the filtered SketchGraphs sequences
+  (`sg_filtered_unique.npy`) from [Vitruvion](https://github.com/PrincetonLIPS/vitruvion/tree/main?tab=readme-ov-file#data). That file is
+  not hosted here; download it from Vitruvion if you want to compare CPTs with their original sketches.
+
+To download everything up front (for example, for training), call `data.download_all()`, or use the command line and point the loader
+at the folder:
 
 ```bash
 hf download CVI2-UniLU/CPTSketchGraphs --repo-type dataset --local-dir cptsketchgraphs
 ```
 
 ```python
+data = CPTSketchGraphs("cptsketchgraphs")
+```
+
+<details>
+<summary>File format details</summary>
+
+- `manifest.json`: number of sketches, sketches per file (`shard_size`), and the sketch range, size and SHA-256 of every file.
+- `data/cpts-XXXXX-of-00019.npy`: sketch `i` is in file `i // shard_size`, at position `i % shard_size`.
+
+Each `.npy` file is a SketchGraphs *flat dictionary* (`sketchgraphs.data.flat_array`) with two entries: `keys` (one per sketch) and
+`perturbations` (the 50 CPTs of each sketch). Entries are stored as compressed Python pickles of SketchGraphs objects, which is why the
+`sketchgraphs` package from the GitHub repository is needed to read them, and why `datasets.load_dataset` cannot load this dataset.
+A single file can also be opened without the loader:
+
+```python
 from sketchgraphs.data import flat_array
-shard = flat_array.load_dictionary_flat("cptsketchgraphs/data/cpts-00000-of-NNNNN.npy")  # memory-mapped
+shard = flat_array.load_dictionary_flat("cptsketchgraphs/data/cpts-00000-of-00019.npy")  # memory-mapped
 cpts = shard["perturbations"][0]
 ```
 
-Entries are lz4-compressed pickles of SketchGraphs objects, so the `sketchgraphs` package (bundled in the GitHub repository) must be importable
-to decode them. See the [demo notebook](https://github.com/cvi2snt/CPTSketchGraphs/blob/main/show_cpts.ipynb) for rendering.
+</details>
 
 ## License
 
@@ -90,6 +113,8 @@ The CPTSketchGraphs data is released under [CC BY 4.0](https://creativecommons.o
 [SketchGraphs](https://github.com/PrincetonLIPS/SketchGraphs); please also respect the terms of the original dataset.
 
 ## Citation
+
+If you use this dataset, please cite:
 
 ```bibtex
 @inproceedings{davinci2024,
