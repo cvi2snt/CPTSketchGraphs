@@ -1,7 +1,9 @@
 # DAVINCI: A Single-Stage Architecture for Constrained CAD Sketch Inference
 ### [Ahmet Serdar Karadeniz](https://askaradeniz.github.io/), [Dimitrios Mallis](https://dimitrismallis.github.io/), [Nesryne Mejri](https://www.uni.lu/snt-en/people/nesryne-mejri/), [Kseniya Cherenkova](https://www.linkedin.com/in/kseniya-cherenkova-a3a65a54/), [Anis Kacem](https://www.uni.lu/snt-en/people/anis-kacem/), [Djamila Aouada](https://www.uni.lu/snt-en/people/djamila-aouada/)
 
-#### 🎉 _This work is accepted for publication in [BMVC2024](https://bmvc2024.org/)!!_
+## 📢 News
+- **[Nov 2026]** 🤗 **CPTSketchGraphs is now available on the [Hugging Face Hub](https://huggingface.co/datasets/CVI2-UniLU/CPTSketchGraphs)!** Load the CPTs of any sketch in a few lines of code, downloading only the ~1 GB shards you need. See [CPTSketchGraphs Dataset](#cptsketchgraphs-dataset).
+- **[2024]** 🎉 DAVINCI is accepted for publication at [BMVC2024](https://bmvc2024.org/)!
 
 ### Download the [CPTSketchGraphs dataset](https://huggingface.co/datasets/CVI2-UniLU/CPTSketchGraphs) from the Hugging Face Hub (~18 GB, sharded).
 
