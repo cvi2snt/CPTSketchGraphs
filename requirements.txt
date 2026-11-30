@@ -6,3 +6,4 @@ tqdm>=4.48
 requests>=2.25.1
 tables>=3.8.0
 scipy
+huggingface_hub>=0.25
