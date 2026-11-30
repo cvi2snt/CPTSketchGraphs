@@ -23,9 +23,11 @@ The dataset is hosted on the Hugging Face Hub at [CVI2-UniLU/CPTSketchGraphs](ht
 ```python
 from cptsketchgraphs import CPTSketchGraphs
 data = CPTSketchGraphs()     # downloads manifest.json only
-cpts = data[1076066]         # downloads the shard holding this sketch; returns its 50 CPTs
+cpts = data[1076066]         # 50 CPTs of sketch 1076066; downloads the ~1 GB shard holding it
 data.download_all()          # optional: fetch all shards (~18 GB) up front
 ```
+
+`1076066` is a **sketch index**. Sketches are numbered from 0 to 1,643,603, and `data[i]` returns the 50 CPTs of sketch `i` (each CPT is a SketchGraphs construction sequence). The numbering follows the filtered SketchGraphs sequences (`sg_filtered_unique.npy`, see below), so `data[i]` holds the CPTs of sketch `i` in that file. `1076066` is simply the example sketch used in the [demo notebook](show_cpts.ipynb); `len(data)` gives the number of sketches.
 
 To download everything from the command line instead:
 
@@ -33,9 +35,8 @@ To download everything from the command line instead:
 hf download CVI2-UniLU/CPTSketchGraphs --repo-type dataset --local-dir data/cptsketchgraphs
 ```
 
-and load it with `CPTSketchGraphs("data/cptsketchgraphs")`. Sketch indices are the same as in the original single-file `cptsketchgraphs.npy`.
+and load it with `CPTSketchGraphs("data/cptsketchgraphs")`.
 
-The original single-file version (`cptsketchgraphs.npy`, 18 GB) is still available from this SharePoint [link](https://uniluxembourg-my.sharepoint.com/:u:/g/personal/ahmet_karadeniz_uni_lu/EQckRDX2L1BDl8fjYuPmhycBGFGd4f8SjDV8ap32tUDoCg?e=KW8e2H&download=1) and loads with `flat_array.load_dictionary_flat`.
 
 The CPTs shared in this work are derived from CAD sketches from the [SketchGraphs](https://github.com/PrincetonLIPS/SketchGraphs/tree/master) dataset. We use the preprocessing as in [Vitruvion](https://github.com/PrincetonLIPS/vitruvion/tree/main). For effective visualization of both CPTs and original CAD sketches, the user can optionally download the filtered sequences in `sg_filtered_unique.npy` as described [here](https://github.com/PrincetonLIPS/vitruvion/tree/main?tab=readme-ov-file#data).
 

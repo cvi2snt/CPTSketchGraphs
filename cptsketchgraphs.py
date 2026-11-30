@@ -2,11 +2,11 @@
 
     from cptsketchgraphs import CPTSketchGraphs
     data = CPTSketchGraphs()          # downloads only manifest.json
-    cpts = data[1076066]              # downloads the one shard holding this sketch, returns its 50 CPTs
+    cpts = data[1076066]              # 50 CPTs of sketch 1076066; downloads the one shard holding it
     data.download_all()               # optional: fetch every shard up front (parallel, resumable)
 
-Indices are the same as in the original single-file ``cptsketchgraphs.npy`` and in Vitruvion's
-``sg_filtered_unique.npy``. Downloaded shards are cached by huggingface_hub and reused.
+``data[i]`` is sketch index ``i`` (0 to len(data) - 1), numbered as in Vitruvion's filtered SketchGraphs
+sequences ``sg_filtered_unique.npy``. Downloaded shards are cached by huggingface_hub and reused.
 """
 
 import json

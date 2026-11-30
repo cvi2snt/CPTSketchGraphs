@@ -29,7 +29,7 @@ design. The augmentation is computed with the [FreeCAD Python API](https://wiki.
 | `manifest.json` | Number of sketches, shard size, and the sketch range, size and SHA-256 of every shard |
 | `data/cpts-XXXXX-of-NNNNN.npy` | ~1 GB shards, each covering a contiguous range of sketch indices (~18 GB in total) |
 
-Each shard is a SketchGraphs *flat dictionary* (`sketchgraphs.data.flat_array`) with the same entries as the original single-file release:
+Each shard is a SketchGraphs *flat dictionary* (`sketchgraphs.data.flat_array`) with two entries:
 
 - `keys`: one entry per source sketch.
 - `perturbations`: for each sketch, a list of 50 CPTs. Each CPT is a SketchGraphs construction sequence (a list of `NodeOp` / `EdgeOp`).
@@ -49,9 +49,11 @@ The shards are not loadable with `datasets.load_dataset`. Use the `CPTSketchGrap
 from cptsketchgraphs import CPTSketchGraphs
 
 data = CPTSketchGraphs()      # downloads manifest.json only
-cpts = data[1076066]          # downloads one ~1 GB shard, returns the 50 CPTs of this sketch
+cpts = data[1076066]          # 50 CPTs of sketch 1076066; downloads the ~1 GB shard holding it
 data.download_all()           # optional: fetch all shards up front
 ```
+
+`1076066` is a sketch index: sketches are numbered from 0 to 1,643,603 (`len(data)`), and `data[i]` returns the 50 CPTs of sketch `i`. It is just the example sketch used in the demo notebook.
 
 Or download everything and open a shard directly:
 
