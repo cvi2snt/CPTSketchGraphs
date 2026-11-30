@@ -17,6 +17,19 @@ A random local perturbation, such as the translation of a sketch point, is autom
 
 ![alt text](assets/cpt_mechanism.png "The CPT augmentation Strategy")
 
+## Setup
+Clone the repository and create the environment used by the dataset loader and the [demo notebook](show_cpts.ipynb):
+
+```
+git clone https://github.com/cvi2snt/CPTSketchGraphs.git
+cd CPTSketchGraphs
+conda create --name cptsketchgraphs python=3.10
+conda activate cptsketchgraphs
+pip install -r requirements.txt
+```
+
+Run the code below and the notebook from the repository root, so that `cptsketchgraphs.py` and the bundled `SketchGraphs/sketchgraphs` package can be imported.
+
 ## CPTSketchGraphs Dataset
 The dataset is hosted on the Hugging Face Hub at [CVI2-UniLU/CPTSketchGraphs](https://huggingface.co/datasets/CVI2-UniLU/CPTSketchGraphs), split into ~1 GB shards by sketch index. Load it with the `CPTSketchGraphs` class, which downloads only the shards you touch:
 
@@ -52,15 +65,6 @@ and load it with `CPTSketchGraphs("data/cptsketchgraphs")`.
 The CPTs shared in this work are derived from CAD sketches from the [SketchGraphs](https://github.com/PrincetonLIPS/SketchGraphs/tree/master) dataset. We use the preprocessing as in [Vitruvion](https://github.com/PrincetonLIPS/vitruvion/tree/main). For effective visualization of both CPTs and original CAD sketches, the user can optionally download the filtered sequences in `sg_filtered_unique.npy` as described [here](https://github.com/PrincetonLIPS/vitruvion/tree/main?tab=readme-ov-file#data).
 
 You can visualize CPTs using our [demo notebook](show_cpts.ipynb).
-
-
-## Setup
-The environment for runnin the [demo notebook](show_cpts.ipynb) can be created as follows:
-
-```
-conda create --name cptsketchgraphs python=3.10
-pip install -r requirements.txt
-```
 
 
 ## Citation
