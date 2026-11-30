@@ -46,14 +46,24 @@ The shards are not loadable with `datasets.load_dataset`. Use the `CPTSketchGrap
 [GitHub repository](https://github.com/cvi2snt/CPTSketchGraphs), which downloads only the shards you access:
 
 ```python
-from cptsketchgraphs import CPTSketchGraphs
+import sys
+sys.path.append("SketchGraphs/sketchgraphs")      # run from a clone of the GitHub repo
 
-data = CPTSketchGraphs()      # downloads manifest.json only
-cpts = data[1076066]          # 50 CPTs of sketch 1076066; downloads the ~1 GB shard holding it
-data.download_all()           # optional: fetch all shards up front
+from cptsketchgraphs import CPTSketchGraphs
+from sketchgraphs.data import render_sketch
+from sketchgraphs.data.sequence import sketch_from_sequence
+
+data = CPTSketchGraphs()          # fetches only the small manifest
+print(len(data))                  # 1643604 sketches
+
+cpts = data[42]                   # the 50 CPTs of sketch 42 (downloads its ~1 GB shard once)
+seq = cpts[0]                     # one CPT: a list of NodeOp (entities) and EdgeOp (constraints)
+render_sketch(sketch_from_sequence(seq))          # plot it with matplotlib
+
+data.download_all()               # optional: fetch all 19 shards (~18 GB) up front
 ```
 
-`1076066` is a sketch index: sketches are numbered from 0 to 1,643,603 (`len(data)`), and `data[i]` returns the 50 CPTs of sketch `i`. It is just the example sketch used in the demo notebook.
+`data[i]` is sketch number `i` (0 to `len(data) - 1`) and returns its 50 CPTs.
 
 Or download everything and open a shard directly:
 

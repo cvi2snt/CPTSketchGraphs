@@ -21,13 +21,24 @@ A random local perturbation, such as the translation of a sketch point, is autom
 The dataset is hosted on the Hugging Face Hub at [CVI2-UniLU/CPTSketchGraphs](https://huggingface.co/datasets/CVI2-UniLU/CPTSketchGraphs), split into ~1 GB shards by sketch index. Load it with the `CPTSketchGraphs` class, which downloads only the shards you touch:
 
 ```python
+import sys
+sys.path.append("SketchGraphs/sketchgraphs")      # bundled sketchgraphs package
+
 from cptsketchgraphs import CPTSketchGraphs
-data = CPTSketchGraphs()     # downloads manifest.json only
-cpts = data[1076066]         # 50 CPTs of sketch 1076066; downloads the ~1 GB shard holding it
-data.download_all()          # optional: fetch all shards (~18 GB) up front
+from sketchgraphs.data import render_sketch
+from sketchgraphs.data.sequence import sketch_from_sequence
+
+data = CPTSketchGraphs()          # fetches only the small manifest
+print(len(data))                  # 1643604 sketches
+
+cpts = data[42]                   # the 50 CPTs of sketch 42 (downloads its ~1 GB shard once)
+seq = cpts[0]                     # one CPT: a list of NodeOp (entities) and EdgeOp (constraints)
+render_sketch(sketch_from_sequence(seq))          # plot it with matplotlib
+
+data.download_all()               # optional: fetch all 19 shards (~18 GB) up front
 ```
 
-`1076066` is a **sketch index**. Sketches are numbered from 0 to 1,643,603, and `data[i]` returns the 50 CPTs of sketch `i` (each CPT is a SketchGraphs construction sequence). The numbering follows the filtered SketchGraphs sequences (`sg_filtered_unique.npy`, see below), so `data[i]` holds the CPTs of sketch `i` in that file. `1076066` is simply the example sketch used in the [demo notebook](show_cpts.ipynb); `len(data)` gives the number of sketches.
+`data[i]` is sketch number `i` (0 to `len(data) - 1`) and returns its 50 CPTs. Sketches are numbered as in the filtered SketchGraphs sequences (`sg_filtered_unique.npy`, see below), so `data[i]` holds the CPTs of sketch `i` in that file.
 
 To download everything from the command line instead:
 

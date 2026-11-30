@@ -2,7 +2,7 @@
 
     from cptsketchgraphs import CPTSketchGraphs
     data = CPTSketchGraphs()          # downloads only manifest.json
-    cpts = data[1076066]              # 50 CPTs of sketch 1076066; downloads the one shard holding it
+    cpts = data[42]                   # the 50 CPTs of sketch 42; downloads the one shard holding it
     data.download_all()               # optional: fetch every shard up front (parallel, resumable)
 
 ``data[i]`` is sketch index ``i`` (0 to len(data) - 1), numbered as in Vitruvion's filtered SketchGraphs
