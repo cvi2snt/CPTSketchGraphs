@@ -18,9 +18,13 @@ viewer: false
 [DAVINCI: A Single-Stage Architecture for Constrained CAD Sketch Inference](https://github.com/cvi2snt/CPTSketchGraphs) (BMVC 2024).
 CPTs are derived from CAD sketches of the large-scale [SketchGraphs](https://github.com/PrincetonLIPS/SketchGraphs) dataset.
 
+![Examples of Constraint Preserving Transformations (CPTs) of CAD sketches](assets/cpt_figure.png)
+
 A CPT applies a random local perturbation (for example, moving a sketch point) to a CAD sketch. Because of the geometric constraints attached to
 the moved point, the change cascades through the sketch and updates every connected primitive, producing a plausible variation of the original
 design. The augmentation is computed with the [FreeCAD Python API](https://wiki.freecad.org/FreeCAD_API).
+
+![The CPT augmentation strategy](assets/cpt_mechanism.png)
 
 ## Files
 

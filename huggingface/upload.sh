@@ -21,6 +21,7 @@ else
   echo "== Reusing shards in $SHARD_DIR"
 fi
 cp "$HERE/README.md" "$SHARD_DIR/README.md"
+mkdir -p "$SHARD_DIR/assets" && cp "$REPO_ROOT/assets/cpt_figure.png" "$REPO_ROOT/assets/cpt_mechanism.png" "$SHARD_DIR/assets/"
 
 echo "== Checking the shards against the source file"
 "${PY[@]}" - "$DATA_FILE" "$SHARD_DIR" "$REPO_ROOT" <<'PY'
@@ -52,7 +53,7 @@ fi
 
 echo "== Uploading $SHARD_DIR (re-run the script if interrupted; already uploaded data is skipped)"
 "${HF[@]}" upload "$REPO_ID" "$SHARD_DIR" . --repo-type dataset \
-  --include "README.md" --include "manifest.json" --include "data/*.npy" \
+  --include "README.md" --include "manifest.json" --include "assets/*.png" --include "data/*.npy" \
   --commit-message "Add sharded CPTSketchGraphs"
 
 echo "== Done: https://huggingface.co/datasets/$REPO_ID"
